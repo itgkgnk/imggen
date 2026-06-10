@@ -137,7 +137,6 @@
             <div class="editor-content">
                 <header><h2>画像生成ツール (1920x1080)</h2></header>
 
-                <!-- 1. テンプレート管理（一番上に移動） -->
                 <div class="section">
                     <div class="section-title">📁 テンプレート管理</div>
                     <div class="group">
@@ -147,7 +146,6 @@
                     <div class="template-list" id="tplList"></div>
                 </div>
 
-                <!-- 2. 全体レイアウト設定 -->
                 <div class="section">
                     <div class="section-title">📐 全体レイアウト設定</div>
                     <div class="group">
@@ -163,8 +161,12 @@
                         <button class="btn-blue" style="margin-top:8px; background:#555;" onclick="overwriteDetailedFonts()">詳細設定のフォントを全体設定で上書き</button>
                     </div>
                     <div class="row">
-                        <div class="group"><label>共通位置揃え</label><select id="textAlignment"><option value="center">中央</option><option value="left">左寄</option><option value="right">右寄</option></select></div>
-                        <div class="group"><label>表示行数</label><select id="lineCount"><option value="4" selected>4行表示</option><option value="3">3行表示</option></select></div>
+                        <div class="group"><label>左右位置揃え</label><select id="textAlignment"><option value="center">中央</option><option value="left">左寄</option><option value="right">右寄</option></select></div>
+                        <div class="group"><label>上下位置揃え</label><select id="verticalAlignment"><option value="center" selected>中央揃え</option><option value="top">上寄せ</option><option value="bottom">下寄せ</option></select></div>
+                    </div>
+                    <div class="row">
+                        <div class="group"><label>表示行数</label><select id="lineCount"><option value="4" selected>4行表示</option><option value="3">3行表示</option><option value="2">2行表示</option><option value="1">1行表示</option></select></div>
+                        <div class="group"><label>上下位置微調整</label><div class="sync-row"><input type="range" id="vOffset" min="-500" max="500" value="0"><input type="number" id="vOffsetN" class="num-in" value="0"></div></div>
                     </div>
                     <div class="group standard-ui">
                         <div class="row">
@@ -178,7 +180,6 @@
                     </div>
                 </div>
 
-                <!-- 3. テキスト設定（固定4行） -->
                 <div class="section">
                     <div class="section-title">✍️ テキスト内容・行別設定</div>
                     <div id="line-container">
@@ -254,7 +255,6 @@
                     </div>
                 </div>
 
-                <!-- 4. カラー設定 -->
                 <div class="section">
                     <div class="section-title">🎨 カラー・フレーム設定</div>
                     <div class="group standard-ui">
@@ -273,7 +273,6 @@
                     </div>
                 </div>
 
-                <!-- 5. 画像管理 -->
                 <div class="section">
                     <div class="section-title">🖼️ 画像管理 (☰部分で順序変更)</div>
                     <div class="group">
@@ -283,7 +282,6 @@
                     <div id="image-controls-container"></div>
                 </div>
 
-                <!-- 6. フリー文字管理 -->
                 <div class="section">
                     <div class="section-title">💬 フリー文字管理 (自由配置テキスト)</div>
                     <button class="btn-green" onclick="addFreeText()">+ 文字レイヤーを追加</button>
@@ -306,7 +304,8 @@
             'fSize1','fSize2','fSize3','fSize4','lAln1','lAln2','lAln3','lAln4',
             'lH1','lH2','lH3','fFam1','fFam2','fFam3','fFam4',
             'fontFamily','fontSize','lineHeight','textAlignment','borderColor','borderWidth',
-            'textStrokeWidth','globalTextColor','globalTextStrokeColor','advancedToggle'
+            'textStrokeWidth','globalTextColor','globalTextStrokeColor','advancedToggle',
+            'verticalAlignment','vOffset'
         ];
 
         let uploadedImages = [];
@@ -336,6 +335,7 @@
         setupSync('lH1','lH1N', 'lH1Disp'); 
         setupSync('lH2','lH2N', 'lH2Disp'); 
         setupSync('lH3','lH3N', 'lH3Disp');
+        setupSync('vOffset','vOffsetN');
 
         ['fSize1','fSize2','fSize3','fSize4'].forEach(id => {
             const s = document.getElementById(id);
@@ -352,7 +352,12 @@
                     document.querySelectorAll('.adv-ui').forEach(e => e.style.display = el.checked ? 'block' : 'none');
                     document.querySelectorAll('.standard-ui').forEach(e => e.style.display = el.checked ? 'none' : 'flex');
                 }
-                if (id === 'lineCount') document.getElementById('box4').style.display = (el.value === "4") ? 'block' : 'none';
+                if (id === 'lineCount') {
+                    const count = parseInt(el.value);
+                    for (let i = 1; i <= 4; i++) {
+                        document.getElementById(`box${i}`).style.display = (i <= count) ? 'block' : 'none';
+                    }
+                }
                 draw();
             });
         });
@@ -432,7 +437,7 @@
             container.innerHTML = '';
             const fontsHTML = Array.from(document.getElementById('fontFamily').options).map(o => `<option value="${o.value}">${o.text}</option>`).join('');
 
-            [...freeTexts].reverse().forEach((data, i) => {
+            [freeTexts].reverse().forEach((data, i) => {
                 const idx = freeTexts.length - 1 - i;
                 const box = document.createElement('div');
                 box.className = 'text-layer-box';
@@ -575,12 +580,23 @@
             const globalAlign = document.getElementById('textAlignment').value;
             const globalFont = document.getElementById('fontFamily').value;
             const strokeWidth = parseInt(document.getElementById('textStrokeWidth').value);
+            const vAlign = document.getElementById('verticalAlignment').value;
+            const vOffset = parseInt(document.getElementById('vOffset').value) || 0;
+
             let totalH = 0; const hList = [];
             for (let i = 0; i < lineCount - 1; i++) {
                 const h = isAdv ? parseInt(document.getElementById(`lH${i+1}`).value) : globalH;
                 hList.push(h); totalH += h;
             }
-            let currY = (canvas.height / 2) - (totalH / 2);
+
+            // 垂直方向の位置計算
+            let currY = (canvas.height / 2) - (totalH / 2) + vOffset;
+            if (vAlign === 'top') {
+                currY = 150 + vOffset;
+            } else if (vAlign === 'bottom') {
+                currY = canvas.height - 150 - totalH + vOffset;
+            }
+
             for (let i = 0; i < lineCount; i++) {
                 const idx = i + 1;
                 const txt = document.getElementById(`line${idx}`).value;
