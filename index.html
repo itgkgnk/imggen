@@ -137,6 +137,7 @@
             <div class="editor-content">
                 <header><h2>画像生成ツール (1920x1080)</h2></header>
 
+                <!-- 1. テンプレート管理（一番上に移動） -->
                 <div class="section">
                     <div class="section-title">📁 テンプレート管理</div>
                     <div class="group">
@@ -146,6 +147,7 @@
                     <div class="template-list" id="tplList"></div>
                 </div>
 
+                <!-- 2. 全体レイアウト設定 -->
                 <div class="section">
                     <div class="section-title">📐 全体レイアウト設定</div>
                     <div class="group">
@@ -180,6 +182,7 @@
                     </div>
                 </div>
 
+                <!-- 3. テキスト設定 -->
                 <div class="section">
                     <div class="section-title">✍️ テキスト内容・行別設定</div>
                     <div id="line-container">
@@ -255,6 +258,7 @@
                     </div>
                 </div>
 
+                <!-- 4. カラー設定 -->
                 <div class="section">
                     <div class="section-title">🎨 カラー・フレーム設定</div>
                     <div class="group standard-ui">
@@ -273,6 +277,7 @@
                     </div>
                 </div>
 
+                <!-- 5. 画像管理 -->
                 <div class="section">
                     <div class="section-title">🖼️ 画像管理 (☰部分で順序変更)</div>
                     <div class="group">
@@ -282,6 +287,7 @@
                     <div id="image-controls-container"></div>
                 </div>
 
+                <!-- 6. フリー文字管理 -->
                 <div class="section">
                     <div class="section-title">💬 フリー文字管理 (自由配置テキスト)</div>
                     <button class="btn-green" onclick="addFreeText()">+ 文字レイヤーを追加</button>
@@ -437,7 +443,7 @@
             container.innerHTML = '';
             const fontsHTML = Array.from(document.getElementById('fontFamily').options).map(o => `<option value="${o.value}">${o.text}</option>`).join('');
 
-            [freeTexts].reverse().forEach((data, i) => {
+            [...freeTexts].reverse().forEach((data, i) => {
                 const idx = freeTexts.length - 1 - i;
                 const box = document.createElement('div');
                 box.className = 'text-layer-box';
