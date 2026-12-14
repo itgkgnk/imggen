@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>画像生成ツール 2026 Ultimate Final v10</title>
+    <title>画像生成ツール</title>
     <style>
         :root {
             --bg-dark: #121214;
@@ -124,27 +124,149 @@
             .editor-panel { width: 100%; border-left: none; }
             .preview-area { height: 350px; flex: none; }
         }
+
+        /* 読みやすい作業画面 */
+        *, *::before, *::after { box-sizing: border-box; }
+        :root { --bg-dark:#f2f4f7; --panel-bg:#fff; --section-bg:#fff; --accent:#245fd0; --border:#d8dfe8; --text-blue:#293d5b; --danger:#a82d32; --save:#176b4c; }
+        html, body { background:var(--bg-dark); color:#1e2c3e; font-family:system-ui,-apple-system,"Helvetica Neue",sans-serif; }
+        .wrapper { height:100dvh; }
+        .preview-area { position:relative; flex-direction:column; gap:16px; background:#e6ebf1; padding:40px; min-width:0; }
+        .preview-heading { align-self:stretch; max-width:1100px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; color:#34445b; font-weight:700; }
+        .preview-heading span { font-size:14px; color:#52657e; font-weight:500; }
+        #mainCanvas { width:auto; height:auto; max-width:100%; max-height:calc(100% - 54px); box-shadow:0 8px 28px rgba(36,54,80,.16); background:#fff; }
+        .editor-panel { width:min(560px, 48vw); flex:none; border-left:1px solid var(--border); background:#f8fafc; }
+        .editor-content { padding:24px; gap:16px; }
+        header h2 { margin:0; font-size:22px; letter-spacing:.01em; color:#16253b; }
+        header p { margin:5px 0 0; color:#52657e; font-size:14px; line-height:1.5; }
+        .section { padding:18px; gap:14px; border-radius:10px; box-shadow:0 1px 2px rgba(30,45,65,.04); }
+        .section-title { color:#243c60; font-size:16px; text-transform:none; margin:0; }
+        .group { min-width:0; display:flex; flex-direction:column; gap:6px; }
+        .group.standard-ui { display:flex; }
+        label { display:block; color:#34445b; font-size:14px; line-height:1.4; }
+        input[type="text"], input[type="number"], select, textarea, button { color:#1e2c3e; background:#fff; border:1px solid #bfcbd9; font:inherit; font-size:15px; min-height:44px; border-radius:7px; padding:9px 10px; min-width:0; }
+        input[type="text"], select, textarea { width:100%; }
+        input[type="number"] { width:86px; }
+        textarea { resize:vertical; line-height:1.5; min-height:64px !important; }
+        button { cursor:pointer; font-weight:650; }
+        button:hover { filter:brightness(.94); }
+        :focus-visible { outline:3px solid #649df3; outline-offset:2px; }
+        input[type="range"] { flex:1; min-width:0; accent-color:#245fd0; cursor:pointer; }
+        input[type="checkbox"] { width:20px; height:20px; accent-color:#245fd0; }
+        input[type="color"] { height:44px; border:1px solid #bfcbd9; background:#fff; padding:3px; }
+        input[type="file"] { max-width:100%; font-size:14px; line-height:1.5; }
+        .row { gap:12px; }
+        .sync-row { gap:8px; }
+        .line-box, .img-box, .text-layer-box { background:#f6f8fb; border:1px solid #d9e2ec; padding:14px; border-radius:8px; }
+        .line-box > input { background:#fff; }
+        .collapsible-trigger { min-height:40px; display:flex; align-items:center; justify-content:center; background:#edf3fb; color:#2454a0; border:1px solid #cddbf1; font-size:14px; margin-top:10px; }
+        .collapsible-trigger:hover { background:#e3edfa; color:#1d4589; }
+        .handle { background:#eaf0f8; color:#334d70; border:1px dashed #a7b8ce; font-size:14px; padding:10px; }
+        .template-list { background:#f6f8fb; border:1px solid #d9e2ec; max-height:200px; }
+        .template-item { gap:8px; border-color:#d9e2ec; font-size:14px; }
+        .template-item span { min-width:0; overflow-wrap:anywhere; }
+        .template-item > div { flex:none; display:flex; gap:6px; }
+        .btn-blue, .btn-green, .btn-danger, button.save-btn { font-size:14px; min-height:44px; padding:9px 12px; color:#fff; }
+        .btn-blue { background:#245fd0; } .btn-green, button.save-btn { background:#176b4c; } .btn-danger { background:#a82d32; }
+        button.save-btn { position:sticky; bottom:0; width:100%; z-index:2; font-size:16px; box-shadow:0 2px 10px rgba(20,50,40,.18); }
+        .helper { margin:0; color:#52657e; font-size:14px; line-height:1.5; }
+        .dimensions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .dimensions input { width:100%; }
+        .dimension-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .dimension-actions button { background:#edf3fb; color:#244a86; border-color:#cddbf1; }
+        .status { min-height:1.4em; margin:0; font-size:14px; color:#405875; }
+        .status.error { color:#a82d32; }
+        .reorder { display:flex; gap:6px; margin-bottom:10px; }
+        .reorder button { flex:1; min-height:40px; font-size:14px; background:#fff; color:#31527a; }
+        #mainCanvas { touch-action:none; cursor:crosshair; }
+        #selectionBox { position:fixed; pointer-events:none; z-index:5; display:none; border:2px solid #1964d8; box-shadow:0 0 0 1px white; }
+        #selectionBox::after { content:''; position:absolute; width:14px; height:14px; right:-8px; bottom:-8px; background:#fff; border:2px solid #1964d8; border-radius:3px; }
+        .preview-heading { align-items:center; }
+        .preview-note { position:absolute; bottom:16px; max-width:calc(100% - 32px); color:#52657e; font-size:13px; line-height:1.5; text-align:center; }
+        .color-editor { min-width:0; width:100%; }
+        .color-editor input[type="color"] { display:block; width:100%; }
+        .color-editor input[type="color"][hidden], .color-editor .color-swatch[hidden], .color-editor .color-details[hidden] { display:none; }
+        .color-mode-settings { padding:12px; border:1px solid #d9e2ec; border-radius:8px; background:#f7faff; gap:10px; }
+        .palette-sets { padding:14px; background:#f7faff; border:1px solid #d9e2ec; border-radius:8px; display:flex; flex-direction:column; gap:10px; }
+        .palette-sets h3 { font-size:15px; margin:0; color:#253d5d; }
+        .hue-wheel-layout { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+        .hue-wheel-wrap { position:relative; flex:0 0 200px; width:200px; height:200px; }
+        .hue-wheel { display:block; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+        .hue-wheel-marker { position:absolute; width:16px; height:16px; border:2px solid white; box-shadow:0 0 0 1.5px #243650; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+        .hue-wheel-marker[hidden] { display:none; }
+        .hue-wheel-center { position:absolute; inset:34%; border-radius:50%; background:#fff; border:1px solid #d9e2ec; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; pointer-events:none; font-size:12px; color:#405875; }
+        .hue-reference-swatch { width:26px; height:20px; border:1px solid #aab9c8; border-radius:4px; }
+        .hue-wheel-explain { flex:1 1 150px; display:flex; flex-direction:column; gap:8px; }
+        .hue-reference { font-size:14px; font-weight:650; color:#253d5d; margin:0; }
+        .hue-wheel-explain .helper { font-size:14px; }
+        .palette-undo { align-self:flex-start; background:#fff; color:#244a86; border-color:#bfcfe3; }
+        .palette-undo:disabled { opacity:.55; cursor:not-allowed; }
+        .palette-status { margin:0; color:#405875; font-size:14px; line-height:1.45; }
+        .color-mode-options { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+        .color-mode-options label { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border:1px solid #c6d5e7; border-radius:7px; background:#f6f9fd; color:#253d5d; cursor:pointer; }
+        .color-mode-options input { width:18px; height:18px; accent-color:#245fd0; margin:0; }
+        .color-swatch { width:100%; min-height:44px; border:1px solid #bfcbd9; padding:4px; display:flex; align-items:center; justify-content:flex-end; }
+        .color-swatch span { background:rgba(255,255,255,.95); color:#223856; border-radius:5px; padding:4px 7px; font-size:13px; }
+        .mix-guide { margin:2px 0 4px; font-size:14px; line-height:1.45; color:#34445b; }
+        .mix-vertex { display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:#34445b; }
+        .mix-vertex.top { justify-content:center; }
+        .mix-frame { width:100%; position:relative; }
+        .mix-plane { display:block; width:100%; height:auto; cursor:crosshair; touch-action:none; border-radius:6px; }
+        .mix-marker { position:absolute; width:15px; height:15px; border:2px solid #fff; box-shadow:0 0 0 1.5px #14263e; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+        .value-caption { font-size:14px; font-weight:650; color:#34445b; margin:0; }
+        .value-strip { height:32px; width:100%; border-radius:6px; position:relative; border:1px solid #a8b8c9; cursor:pointer; touch-action:none; }
+        .value-marker { position:absolute; top:-3px; bottom:-3px; width:5px; background:white; border:1px solid #1d2b3f; border-radius:3px; transform:translateX(-50%); pointer-events:none; }
+        .fine-details { border-top:1px solid #d3deeb; padding-top:3px; }
+        .fine-details summary { min-height:36px; padding:4px 0; }
+        .fine-fields { display:flex; flex-direction:column; gap:8px; padding:5px 0 2px; }
+        .color-details { margin-top:6px; border:1px solid #d3deeb; border-radius:7px; background:#f7faff; }
+        .color-details summary { color:#244a86; padding:8px; min-height:40px; display:flex; align-items:center; gap:5px; cursor:pointer; font-size:14px; font-weight:650; list-style:none; }
+        .color-details summary::-webkit-details-marker { display:none; }
+        .color-details summary::before { content:'▸'; } .color-details[open] summary::before { content:'▾'; }
+        .color-parameters { display:flex; flex-direction:column; gap:8px; padding:4px 8px 10px; }
+        .color-param-row { display:grid; grid-template-columns:34px minmax(25px,1fr) 56px; align-items:center; gap:4px; }
+        .color-param-row label { font-size:14px; font-weight:700; }
+        .color-param-row input[type="number"] { width:56px; min-width:0; padding:5px 3px; font-size:14px; text-align:center; }
+        .color-param-row input[type="range"] { width:100%; }
+        .color-note { color:#52657e; font-size:14px; line-height:1.45; margin:0; }
+        @media (max-width:900px) {
+            html, body { height:auto; overflow:auto; }
+            .wrapper { height:auto; min-height:100dvh; width:100%; overflow:visible; }
+            .preview-area { height:310px; padding:16px 20px 54px; }
+            .editor-panel { width:100%; border:0; overflow:visible; }
+            .editor-content { padding:16px; }
+        }
+        @media (max-width:420px) { .row { grid-template-columns:1fr; } .line-adv-grid { gap:8px; } .section { padding:14px; } }
+        @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
     </style>
 </head>
 <body>
 
     <div class="wrapper">
         <div class="preview-area">
-            <canvas id="mainCanvas" width="1920" height="1080"></canvas>
+            <div class="preview-heading">プレビュー <span id="previewSize">1920 × 1080 px</span></div>
+            <canvas id="mainCanvas" width="1920" height="1080" tabindex="0" aria-label="プレビュー。画像や自由配置文字をドラッグで移動、右下のハンドルで拡大縮小できます。選択後は矢印キーでも移動できます。"></canvas><div id="selectionBox" aria-hidden="true"></div><p class="preview-note" id="previewNote">画像・自由文字はクリックしてドラッグ。右下で拡大縮小。</p>
         </div>
 
         <div class="editor-panel">
             <div class="editor-content">
-                <header><h2>画像生成ツール (1920x1080)</h2></header>
-
+                <header><h2>画像生成ツール</h2><p>テキストと画像を組み合わせ、PNGで保存できます。</p></header>
                 <!-- 1. テンプレート管理（一番上に移動） -->
-                <div class="section">
+                <div class="section" id="templateSection">
                     <div class="section-title">📁 テンプレート管理</div>
                     <div class="group">
-                        <input type="text" id="tplName" placeholder="保存する名前を入力...">
+                        <label for="tplName">テンプレート名</label><input type="text" id="tplName" placeholder="保存する名前を入力">
                         <button class="btn-blue" style="margin-top:5px; font-weight:bold;" onclick="storeTemplate()">現在の構成を保存</button>
                     </div>
-                    <div class="template-list" id="tplList"></div>
+                    <div class="template-list" id="tplList"></div><p class="helper">テンプレートはこのブラウザに保存されます。同じ保存場所・ブラウザでご利用ください。</p>
+                </div>
+
+                <div class="section" id="sizeSection">
+                    <div class="section-title">📐 画像サイズ</div>
+                    <p class="helper">幅と高さをピクセル単位で指定できます。変更後も座標と文字サイズは変わりません。画像からはみ出す場合は調整してください。</p>
+                    <div class="dimensions"><div class="group"><label for="canvasWidth">幅（px）</label><input id="canvasWidth" type="number" min="1" max="8192" step="1" value="1920"></div><div class="group"><label for="canvasHeight">高さ（px）</label><input id="canvasHeight" type="number" min="1" max="8192" step="1" value="1080"></div></div>
+                    <div class="dimension-actions"><button type="button" data-size="1920,1080">16:9</button><button type="button" data-size="1920,480">16:4</button><button type="button" data-size="1080,1080">1:1</button><button type="button" id="applySize">サイズを適用</button><button type="button" id="fitText">行文字を自動調整</button></div>
+                    <p class="helper">自動調整は行文字の大きさ・行高と上下位置を変更します。自由文字・画像は変更しません。</p>
+                    <p class="status" id="sizeStatus" aria-live="polite">出力サイズ：1920 × 1080 px</p>
                 </div>
 
                 <!-- 2. 全体レイアウト設定 -->
@@ -189,7 +311,7 @@
                         <div class="line-box" id="box1">
                             <input type="text" id="line1" value="タイトル" style="width:100%; box-sizing:border-box; font-size: 16px;">
                             <div class="adv-ui">
-                                <div class="collapsible-trigger" onclick="toggleCollapsible(this)">詳細設定を開く ▼</div>
+                                <button type="button" class="collapsible-trigger" aria-expanded="false" onclick="toggleCollapsible(this)">詳細設定を開く ▼</button>
                                 <div class="collapsible-content">
                                     <div class="line-adv-grid">
                                         <div><label>フォント</label><select id="fFam1" class="font-sel"></select></div>
@@ -210,13 +332,13 @@
                         <div class="line-box" id="box2">
                             <input type="text" id="line2" value="サブタイトル" style="width:100%; box-sizing:border-box;">
                             <div class="adv-ui">
-                                <div class="collapsible-trigger" onclick="toggleCollapsible(this)">詳細設定を開く ▼</div>
+                                <button type="button" class="collapsible-trigger" aria-expanded="false" onclick="toggleCollapsible(this)">詳細設定を開く ▼</button>
                                 <div class="collapsible-content">
                                     <div class="line-adv-grid">
                                         <div><label>フォント</label><select id="fFam2" class="font-sel"></select></div>
                                         <div><label>サイズ</label><select id="fSize2"></select></div>
                                         <div><label>配置</label><select id="lAln2"><option value="center">中央</option><option value="left">左寄</option><option value="right">右寄</option></select></div>
-                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"><div><input type="color" id="color2" value="#FFFFFF"></div><div><input type="color" id="stroke2" value="#464678"></div></div>
+                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"><div><label for="color2">文字色</label><input type="color" id="color2" value="#FFFFFF"></div><div><label for="stroke2">縁色</label><input type="color" id="stroke2" value="#464678"></div></div>
                                         <div class="full-row"><div class="sync-row"><input type="range" id="lH2" min="50" max="600" value="230"><input type="number" id="lH2N" class="num-in" value="230"></div></div>
                                     </div>
                                 </div>
@@ -225,13 +347,13 @@
                         <div class="line-box" id="box3">
                             <input type="text" id="line3" value="内容1" style="width:100%; box-sizing:border-box;">
                             <div class="adv-ui">
-                                <div class="collapsible-trigger" onclick="toggleCollapsible(this)">詳細設定を開く ▼</div>
+                                <button type="button" class="collapsible-trigger" aria-expanded="false" onclick="toggleCollapsible(this)">詳細設定を開く ▼</button>
                                 <div class="collapsible-content">
                                     <div class="line-adv-grid">
                                         <div><label>フォント</label><select id="fFam3" class="font-sel"></select></div>
                                         <div><label>サイズ</label><select id="fSize3"></select></div>
                                         <div><label>配置</label><select id="lAln3"><option value="center">中央</option><option value="left">左寄</option><option value="right">右寄</option></select></div>
-                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"><div><input type="color" id="color3" value="#FFFFFF"></div><div><input type="color" id="stroke3" value="#464678"></div></div>
+                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"><div><label for="color3">文字色</label><input type="color" id="color3" value="#FFFFFF"></div><div><label for="stroke3">縁色</label><input type="color" id="stroke3" value="#464678"></div></div>
                                         <div class="full-row"><div class="sync-row"><input type="range" id="lH3" min="50" max="600" value="230"><input type="number" id="lH3N" class="num-in" value="230"></div></div>
                                     </div>
                                 </div>
@@ -240,27 +362,49 @@
                         <div class="line-box" id="box4">
                             <input type="text" id="line4" value="内容2" style="width:100%; box-sizing:border-box;">
                             <div class="adv-ui">
-                                <div class="collapsible-trigger" onclick="toggleCollapsible(this)">詳細設定を開く ▼</div>
+                                <button type="button" class="collapsible-trigger" aria-expanded="false" onclick="toggleCollapsible(this)">詳細設定を開く ▼</button>
                                 <div class="collapsible-content">
                                     <div class="line-adv-grid">
                                         <div><label>フォント</label><select id="fFam4" class="font-sel"></select></div>
                                         <div><label>サイズ</label><select id="fSize4"></select></div>
                                         <div><label>配置</label><select id="lAln4"><option value="center">中央</option><option value="left">左寄</option><option value="right">右寄</option></select></div>
-                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"><div><input type="color" id="color4" value="#FFFFFF"></div><div><input type="color" id="stroke4" value="#464678"></div></div>
+                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"><div><label for="color4">文字色</label><input type="color" id="color4" value="#FFFFFF"></div><div><label for="stroke4">縁色</label><input type="color" id="stroke4" value="#464678"></div></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="group" style="background:#333; padding:12px; border-radius:10px; display:flex; align-items:center; gap:10px; cursor:pointer; border:1px solid #444;">
+                    <div class="group" style="background:#edf3fb; padding:12px; border-radius:8px; display:flex; flex-direction:row; align-items:center; gap:10px; border:1px solid #cddbf1;">
                         <input type="checkbox" id="advancedToggle">
-                        <label for="advancedToggle" style="color:var(--save); cursor:pointer; font-size:12px;">詳細拡張モード (行別にフォント等を指定)</label>
+                        <label for="advancedToggle" style="color:#244a86; cursor:pointer; font-size:14px;">詳細拡張モード (行別にフォント等を指定)</label>
                     </div>
                 </div>
 
                 <!-- 4. カラー設定 -->
                 <div class="section">
                     <div class="section-title">🎨 カラー・フレーム設定</div>
+                <div class="group color-mode-settings" id="colorModeSection">
+                    <strong>色の選び方</strong>
+                    <fieldset class="color-mode-options" aria-label="色の選び方">
+                        <label><input type="radio" name="colorMode" value="native" checked>従来のカラーピッカー</label>
+                        <label><input type="radio" name="colorMode" value="mix">RGBミックスパレット</label>
+                    </fieldset>
+                    <p class="helper">すべての色設定に適用します。切り替えても色は変わりません。</p>
+                </div>
+                    <div class="palette-sets">
+                        <h3>色の系統を一括変更</h3>
+                        <p class="helper">色相サークルを操作すると、今の配色の色相をまとめて移動します。色同士の差・明るさ・鮮やかさをできるだけ保ちます。</p>
+                        <div class="hue-wheel-layout">
+                            <div class="hue-wheel-wrap">
+                                <canvas id="groupHueWheel" class="hue-wheel" width="240" height="240" tabindex="0" role="slider" aria-label="配色全体の色相" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+                                <span id="groupHueMarker" class="hue-wheel-marker" aria-hidden="true"></span>
+                                <span class="hue-wheel-center" aria-hidden="true"><span>基準色</span><span id="groupHueSwatch" class="hue-reference-swatch"></span></span>
+                            </div>
+                            <div class="hue-wheel-explain"><p id="groupHueReference" class="hue-reference">基準：背景色</p><p class="helper">円をクリック・ドラッグして色系統を選択。白・黒・グレーはそのままです。</p><p class="helper">文字・文字縁・背景・外枠が対象です。行別モードでは各行にも適用し、自由文字は変更しません。</p></div>
+                        </div>
+                        <button type="button" id="paletteUndo" class="palette-undo" disabled>変更前に戻す</button>
+                        <p id="paletteStatus" class="palette-status" aria-live="polite">現在の配色を基準に変更します。</p>
+                    </div>
                     <div class="group standard-ui">
                         <div class="row">
                             <div class="group"><label>共通文字色</label><input type="color" id="globalTextColor" value="#FFFFFF"></div>
@@ -295,7 +439,7 @@
                 </div>
 
                 <button id="saveBtn" class="save-btn">PNG画像として保存</button>
-                <div style="height: 50px;"></div>
+                
             </div>
         </div>
     </div>
@@ -322,6 +466,7 @@
         function toggleCollapsible(el) {
             const content = el.nextElementSibling;
             content.classList.toggle('active');
+            el.setAttribute('aria-expanded', content.classList.contains('active'));
             el.innerText = content.classList.contains('active') ? "詳細設定を閉じる ▲" : "詳細設定を開く ▼";
         }
 
@@ -329,9 +474,15 @@
         function setupSync(rangeId, numId, dispId) {
             const r = document.getElementById(rangeId), n = document.getElementById(numId), d = dispId ? document.getElementById(dispId) : null;
             if (!r || !n) return;
-            const update = (v) => { r.value = v; n.value = v; if(d) d.innerText = v; draw(); };
+            const update = (v, fromNumber = false) => {
+                if (v === '' || !Number.isFinite(Number(v))) return;
+                const value = Math.max(Number(r.min), Math.min(Number(r.max), Number(v)));
+                r.value = value; if (!fromNumber) n.value = value;
+                if(d) d.innerText = value; draw();
+            };
             r.addEventListener('input', () => update(r.value));
-            n.addEventListener('input', () => update(n.value));
+            n.addEventListener('input', () => update(n.value, true));
+            n.addEventListener('change', () => { n.value = r.value; });
         }
         
         setupSync('fontSize','fontSizeN'); 
@@ -348,12 +499,87 @@
             sizeOptions.forEach(v => s.add(new Option(v + 'px', v, v===200, v===200)));
         });
 
-        window.onload = () => { refreshTplList(); draw(); };
+        window.onload = () => {
+            const content = document.querySelector('.editor-content');
+            const textSection = document.getElementById('line-container').closest('.section');
+            content.insertBefore(textSection, document.getElementById('sizeSection').nextElementSibling);
+            document.querySelectorAll('.group').forEach(group => {
+                const label = group.querySelector(':scope > label');
+                const field = group.querySelector(':scope > input[id], :scope > select[id]');
+                if (label && field && !label.htmlFor) label.htmlFor = field.id;
+            });
+            for (let i=1; i<=4; i++) {
+                const input = document.getElementById(`line${i}`); input.setAttribute('aria-label', `${i}行目のテキスト`);
+                const label = document.createElement('label'); label.htmlFor = input.id; label.textContent = `${i}行目`; label.style.marginBottom = '6px'; input.before(label);
+            }
+            enhanceColorControls(document); refreshTplList(); draw();
+        };
+        const MAX_DIMENSION = 8192, MAX_PIXELS = 24000000;
+        function setCanvasSize(w, h) {
+            const status = document.getElementById('sizeStatus');
+            w = Number(w); h = Number(h);
+            if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > MAX_DIMENSION || h > MAX_DIMENSION || w * h > MAX_PIXELS) {
+                status.textContent = '幅・高さは1〜8192の整数、合計2400万画素以内で指定してください。'; status.classList.add('error'); return false;
+            }
+            canvas.width = w; canvas.height = h;
+            document.getElementById('canvasWidth').value = w; document.getElementById('canvasHeight').value = h;
+            document.getElementById('previewSize').textContent = `${w} × ${h} px`;
+            status.textContent = `出力サイズ：${w} × ${h} px`; status.classList.remove('error');
+            renderImages(); renderFreeTexts(); draw(); return true;
+        }
+        document.getElementById('applySize').addEventListener('click', () => setCanvasSize(document.getElementById('canvasWidth').value, document.getElementById('canvasHeight').value));
+        document.getElementById('fitText').addEventListener('click', () => {
+            const advanced = document.getElementById('advancedToggle').checked;
+            const count = Number(document.getElementById('lineCount').value);
+            const rows = count;
+            const border = Number(document.getElementById('borderWidth').value), stroke = Number(document.getElementById('textStrokeWidth').value);
+            const padding = border + stroke + 18;
+            const availH = canvas.height - padding * 2;
+            const availW = canvas.width - padding * 2;
+            if (availH < rows * 50 || availW < 20) {
+                const status = document.getElementById('sizeStatus'); status.classList.add('error');
+                status.textContent = '画像が小さいか、枠・縁が太いため収められません。画像を大きくするか枠・縁を細くしてください。'; return;
+            }
+            const lineHeight = Math.min(600, Math.floor(availH / rows));
+            let commonSize = 500;
+            const sizes = [];
+            for (let i = 1; i <= count; i++) {
+                const font = (advanced ? document.getElementById(`fFam${i}`).value : document.getElementById('fontFamily').value) || document.getElementById('fontFamily').value;
+                ctx.font = `bold 100px ${font}`;
+                const measured = Math.max(1, ctx.measureText(document.getElementById(`line${i}`).value).width);
+                const align = advanced ? document.getElementById(`lAln${i}`).value : document.getElementById('textAlignment').value;
+                const cellStart = 0, cellEnd = canvas.width, margin = 150;
+                const left = Math.max(cellStart, padding), right = Math.min(cellEnd, canvas.width-padding);
+                const x = align === 'left' ? cellStart + margin : align === 'right' ? cellEnd - margin : (cellStart+cellEnd)/2;
+                const widthLimit = align === 'left' ? (x>=left ? right-x : 0) : align === 'right' ? (x<=right ? x-left : 0) : 2*Math.min(x-left,right-x);
+                const size = Math.floor(Math.min(500, lineHeight * 0.78, widthLimit * 100 / measured));
+                if (size < 20) { const status=document.getElementById('sizeStatus'); status.classList.add('error'); status.textContent='文字を収めるには画像を大きくするか、文字数や枠・縁の太さを減らしてください。'; return; }
+                sizes.push(size); commonSize = Math.min(commonSize, size);
+            }
+            const set = (id, value) => {
+                const el=document.getElementById(id);
+                if (el.tagName === 'SELECT' && !Array.from(el.options).some(o=>o.value===String(value))) el.add(new Option(`${value}px`, value));
+                el.value = value; el.dispatchEvent(new Event('input'));
+            };
+            if (advanced) {
+                sizes.forEach((size, i) => set(`fSize${i+1}`, size));
+                for (let i=1; i<=3; i++) set(`lH${i}`, lineHeight);
+            } else { set('fontSize',commonSize); set('lineHeight',lineHeight); }
+            set('verticalAlignment','center'); set('vOffset',0);
+            const status = document.getElementById('sizeStatus'); status.classList.remove('error');
+            status.textContent='行文字のサイズ・行高を調整し、上下位置を中央にしました。必要に応じて微調整してください。';
+        });
+        document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => setCanvasSize(...b.dataset.size.split(','))));
+        ['canvasWidth','canvasHeight'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('applySize').click(); }));
 
+        let hueBatchApplying = false;
         controlIds.forEach(id => {
             const el = document.getElementById(id);
             if(!el) return;
             el.addEventListener('input', () => {
+                const pair = { fontSize:'fontSizeN', lineHeight:'lineHeightNum', borderWidth:'borderWidthN', textStrokeWidth:'textStrokeWidthN', lH1:'lH1N', lH2:'lH2N', lH3:'lH3N', vOffset:'vOffsetN' }[id];
+                if (pair) document.getElementById(pair).value = el.value;
+                const disp = document.getElementById(id + 'Disp'); if(disp) disp.textContent = el.value;
                 if (id === 'advancedToggle') {
                     document.querySelectorAll('.adv-ui').forEach(e => e.style.display = el.checked ? 'block' : 'none');
                     document.querySelectorAll('.standard-ui').forEach(e => e.style.display = el.checked ? 'none' : 'flex');
@@ -364,10 +590,243 @@
                         document.getElementById(`box${i}`).style.display = (i <= count) ? 'block' : 'none';
                     }
                 }
-                draw();
+                if (!hueBatchApplying) draw();
             });
         });
 
+        // 既存の16進色を唯一の保存値とし、RGB・HSL明度は編集時に相互変換する。
+        function parseColor(hex) { return [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)); }
+        function rgbToHex(rgb) { return '#' + rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+        function rgbToHsl(rgb) {
+            const [r,g,b]=rgb.map(n=>n/255), max=Math.max(r,g,b), min=Math.min(r,g,b), delta=max-min;
+            const l=(max+min)/2; let h=0, sat=0;
+            if (delta) {
+                sat=delta/(1-Math.abs(2*l-1));
+                if(max===r) h=((g-b)/delta)%6; else if(max===g) h=(b-r)/delta+2; else h=(r-g)/delta+4;
+                h=(h*60+360)%360;
+            }
+            return [h,sat,l];
+        }
+        function hslToRgb(h,s,l) {
+            const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+            let v=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+            return v.map(n=>Math.round((n+m)*255));
+        }
+        // 基準色を指定色の色相へ回転し、対象の色相差とHSLの彩度・明度を保つ。
+        let paletteUndo = null, activeHueGesture = null;
+        const paletteStatus = document.getElementById('paletteStatus');
+        const paletteUndoButton = document.getElementById('paletteUndo');
+        const hueWheel = document.getElementById('groupHueWheel');
+        const hueMarker = document.getElementById('groupHueMarker');
+        const hueSwatch = document.getElementById('groupHueSwatch');
+        const hueReference = document.getElementById('groupHueReference');
+        function setColorValue(id, value) {
+            const el=document.getElementById(id); el.value=value; el.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        function affectedColorIds() {
+            const ids=['globalTextColor','globalTextStrokeColor','bgColor','borderColor'];
+            if(document.getElementById('advancedToggle').checked) for(let i=1;i<=4;i++) ids.push(`color${i}`,`stroke${i}`);
+            return ids;
+        }
+        function colorReference(values) {
+            const ordered=['bgColor','borderColor','globalTextColor','globalTextStrokeColor',...Object.keys(values)];
+            for (const id of ordered) {
+                if (!(id in values)) continue;
+                const rgb=parseColor(values[id]);
+                if (Math.max(...rgb) !== Math.min(...rgb)) return {id, hue:rgbToHsl(rgb)[0], value:values[id]};
+            }
+            return null;
+        }
+        function collectColors() { return Object.fromEntries(affectedColorIds().map(id=>[id,document.getElementById(id).value])); }
+        function renderHueWheel() {
+            const c=hueWheel.getContext('2d'); c.clearRect(0,0,240,240); c.lineWidth=32;
+            for(let i=0;i<720;i++) { const h=i/2, a=(h-90)*Math.PI/180; c.beginPath(); c.strokeStyle=`hsl(${h},100%,50%)`; c.arc(120,120,93,a,a+Math.PI/360+0.004); c.stroke(); }
+        }
+        function showHue(h, ref) {
+            const a=(h-90)*Math.PI/180;
+            hueMarker.style.left=`${(120+93*Math.cos(a))/240*100}%`; hueMarker.style.top=`${(120+93*Math.sin(a))/240*100}%`; hueMarker.hidden=false;
+            hueWheel.setAttribute('aria-valuenow',String(Math.round(h)%360));
+            hueSwatch.style.background=ref.value;
+            const labels={bgColor:'背景色',borderColor:'外枠色',globalTextColor:'共通文字色',globalTextStrokeColor:'共通文字縁色'};
+            hueReference.textContent=`基準：${labels[ref.id] || '行別文字色'}`;
+        }
+        function refreshHueReference() {
+            const ref=colorReference(collectColors());
+            if(!ref) { hueMarker.hidden=true; hueSwatch.style.background='#808080'; hueReference.textContent='基準：色のある項目なし'; return; }
+            showHue(ref.hue,ref);
+        }
+        function clearPaletteUndo() {
+            paletteUndo=null; paletteUndoButton.disabled=true;
+            paletteStatus.textContent='現在の配色を基準に変更します。';
+            refreshHueReference();
+        }
+        function startHueGesture() {
+            const before=collectColors(), ref=colorReference(before);
+            if(!ref) { activeHueGesture=null; paletteStatus.textContent='すべて無彩色です。背景色や外枠色に色を指定してからお使いください。'; return false; }
+            activeHueGesture={before,ref}; return true;
+        }
+        function applyHue(hue) {
+            if(!activeHueGesture) return;
+            hue=((hue%360)+360)%360;
+            const {before,ref}=activeHueGesture, diff=hue-ref.hue, updates={};
+            Object.entries(before).forEach(([id,value])=>{
+                const rgb=parseColor(value), [h,s,l]=rgbToHsl(rgb);
+                updates[id] = Math.max(...rgb)===Math.min(...rgb) ? value : rgbToHex(hslToRgb(((h+diff)%360+360)%360,s,l));
+            });
+            hueBatchApplying=true;
+            try { Object.entries(updates).forEach(([id,value])=>setColorValue(id,value)); } finally { hueBatchApplying=false; }
+            draw(); paletteUndo={before,after:updates}; paletteUndoButton.disabled=false;
+            const updatedRef={...ref,value:updates[ref.id]}; showHue(hue,updatedRef);
+            paletteStatus.textContent='配色の色相を変更しました。';
+        }
+        function pointerHue(e) {
+            const r=hueWheel.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-0.5, y=(e.clientY-r.top)/r.height-0.5;
+            if (Math.hypot(x,y)<0.05) return null;
+            return (Math.atan2(y,x)*180/Math.PI+450)%360;
+        }
+        hueWheel.addEventListener('pointerdown',e=>{
+            if(e.button!==0 || pointerHue(e)===null || !startHueGesture())return;
+            hueWheel.setPointerCapture(e.pointerId); applyHue(pointerHue(e)); e.preventDefault();
+        });
+        hueWheel.addEventListener('pointermove',e=>{ if(hueWheel.hasPointerCapture(e.pointerId) && activeHueGesture) { const hue=pointerHue(e); if(hue!==null)applyHue(hue); } });
+        hueWheel.addEventListener('pointerup',()=>{activeHueGesture=null;});
+        hueWheel.addEventListener('pointercancel',()=>{activeHueGesture=null;});
+        hueWheel.addEventListener('keydown',e=>{
+            if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+            if(!startHueGesture())return;
+            const amount=e.shiftKey?15:1, direction=['ArrowUp','ArrowRight'].includes(e.key)?1:-1;
+            applyHue(activeHueGesture.ref.hue+amount*direction); activeHueGesture=null; e.preventDefault();
+        });
+        paletteUndoButton.addEventListener('click',()=>{
+            if(!paletteUndo)return;
+            const changed=Object.entries(paletteUndo.after).some(([id,value])=>document.getElementById(id).value.toLowerCase()!==value.toLowerCase());
+            if(changed && !confirm('一括変更後に変更した対象の色も、変更前の色に戻ります。よろしいですか？'))return;
+            hueBatchApplying=true;
+            try { Object.entries(paletteUndo.before).forEach(([id,value])=>setColorValue(id,value)); } finally { hueBatchApplying=false; }
+            draw(); paletteUndo=null; paletteUndoButton.disabled=true; paletteStatus.textContent='一括変更前の色に戻しました。'; refreshHueReference();
+        });
+        ['bgColor','borderColor','globalTextColor','globalTextStrokeColor',...Array.from({length:4},(_,i)=>[`color${i+1}`,`stroke${i+1}`]).flat(),'advancedToggle'].forEach(id=>{
+            document.getElementById(id).addEventListener('input',()=>{ if(!hueBatchApplying) refreshHueReference(); });
+        });
+        renderHueWheel(); refreshHueReference();
+
+        let colorMode = 'native';
+        function setColorMode(mode) {
+            colorMode = mode === 'mix' ? 'mix' : 'native';
+            document.querySelectorAll('.color-editor').forEach(wrapper => {
+                wrapper.querySelector('input[type="color"]').hidden = colorMode !== 'native';
+                wrapper.querySelector('.color-swatch').hidden = colorMode === 'native';
+                wrapper.querySelector('.color-details').hidden = colorMode === 'native';
+            });
+        }
+        document.querySelectorAll('input[name="colorMode"]').forEach(radio => radio.addEventListener('change', () => setColorMode(radio.value)));
+        function enhanceColorControls(root) {
+            root.querySelectorAll('input[type="color"]').forEach(color => {
+                if (color.dataset.colorEnhanced) return;
+                color.dataset.colorEnhanced='true';
+                let title = color.parentElement.querySelector('label')?.textContent?.trim();
+                if (!title) title = color.id.startsWith('stroke') ? '縁色' : color.id.startsWith('color') ? '文字色' : '色';
+                color.setAttribute('aria-label', `${title}のカラーパレット`);
+                const wrapper=document.createElement('div'); wrapper.className='color-editor'; color.before(wrapper); wrapper.append(color); color.hidden = colorMode !== 'native';
+                const swatch=document.createElement('button'); swatch.type='button'; swatch.className='color-swatch'; swatch.setAttribute('aria-label',`${title}の色を選ぶ`); swatch.innerHTML='<span>色を選ぶ</span>'; swatch.hidden = colorMode === 'native'; wrapper.append(swatch);
+                const details=document.createElement('details'); details.className='color-details'; details.hidden = colorMode === 'native';
+                const summary=document.createElement('summary'); summary.textContent='カラーパレット'; details.append(summary); swatch.addEventListener('click',()=>{details.open=!details.open;});
+                const fields=document.createElement('div'); fields.className='color-parameters'; details.append(fields); wrapper.append(details);
+                // 三角形の位置はRGBの混合比率、明るさはRGBの最大値として表す。
+                const help=document.createElement('p'); help.className='mix-guide'; help.textContent='三角形をドラッグして色を混ぜます。黒いままの場合は、明るさを上げてください。'; fields.append(help);
+                const top=document.createElement('div'); top.className='mix-vertex top'; top.textContent='R 赤'; fields.append(top);
+                const frame=document.createElement('div'); frame.className='mix-frame';
+                const plane=document.createElement('canvas'); plane.width=256; plane.height=220; plane.className='mix-plane'; plane.tabIndex=0; plane.setAttribute('aria-label',`${title} RGBミックスパレット。ドラッグまたは矢印キーで色を選択`);
+                const marker=document.createElement('span'); marker.className='mix-marker'; frame.append(plane,marker); fields.append(frame);
+                const bottom=document.createElement('div'); bottom.className='mix-vertex'; bottom.innerHTML='<span>G 緑</span><span>B 青</span>'; fields.append(bottom);
+                const cap=document.createElement('p'); cap.className='value-caption'; cap.textContent='明るさ'; fields.append(cap);
+                const strip=document.createElement('div'); strip.className='value-strip'; strip.tabIndex=0; strip.setAttribute('role','slider'); strip.setAttribute('aria-label',`${title}の明るさ`); strip.setAttribute('aria-valuemin','0'); strip.setAttribute('aria-valuemax','100');
+                const shadeMarker=document.createElement('span'); shadeMarker.className='value-marker'; strip.append(shadeMarker); fields.append(strip);
+                const fine=document.createElement('details'); fine.className='fine-details';
+                const fineSummary=document.createElement('summary'); fineSummary.textContent='数値で微調整'; fine.append(fineSummary);
+                const fineFields=document.createElement('div'); fineFields.className='fine-fields'; fine.append(fineFields); fields.append(fine);
+                let weights=[1/3,1/3,1/3], value=1, changingMix=false;
+                const W=256,H=220, mid=128, left=10, right=246, topY=8,bottomY=210;
+                function normalized(w) { const a=w.map(x=>Math.max(0,x)); const sum=a.reduce((x,y)=>x+y,0); return sum>0?a.map(x=>x/sum):[1/3,1/3,1/3]; }
+                function pointToWeights(x,y) { const r=(bottomY-y)/(bottomY-topY), g=(right-x-(right-mid)*r)/(right-left); return normalized([r,g,1-r-g]); }
+                function mixRgb(v=1) { const max=Math.max(...weights); return weights.map(w=>Math.round(255*v*w/max)); }
+                function renderPlane() {
+                    if (plane.dataset.ready) return; plane.dataset.ready='1';
+                    const pc=plane.getContext('2d'), image=pc.createImageData(W,H);
+                    for(let y=topY;y<=bottomY;y++) for(let x=left;x<=right;x++) {
+                        const r=(bottomY-y)/(bottomY-topY),g=(right-x-(right-mid)*r)/(right-left),b=1-r-g;
+                        if(r < -0.001 || g < -0.001 || b < -0.001) continue;
+                        const w=normalized([r,g,b]), max=Math.max(...w), i=(y*W+x)*4;
+                        image.data[i]=255*w[0]/max; image.data[i+1]=255*w[1]/max; image.data[i+2]=255*w[2]/max; image.data[i+3]=255;
+                    }
+                    pc.putImageData(image,0,0);
+                }
+                function refreshMixUI() {
+                    const x=weights[0]*mid+weights[1]*left+weights[2]*right, y=weights[0]*topY+(weights[1]+weights[2])*bottomY;
+                    marker.style.left=`${x/W*100}%`; marker.style.top=`${y/H*100}%`;
+                    strip.style.background=`linear-gradient(to right, #000, ${rgbToHex(mixRgb(1))})`;
+                    shadeMarker.style.left=`${Math.max(1,Math.min(99,value*100))}%`;
+                    strip.setAttribute('aria-valuenow',String(Math.round(value*100))); swatch.style.background=color.value;
+                }
+                function updateColor() { color.value=rgbToHex(mixRgb(value)); changingMix=true; color.dispatchEvent(new Event('input',{bubbles:true})); changingMix=false; refreshMixUI(); }
+                function readMix() {
+                    if (changingMix) return;
+                    const rgb=parseColor(color.value), max=Math.max(...rgb); value=max/255;
+                    if(max>0) { const sum=rgb.reduce((a,b)=>a+b,0); weights=rgb.map(x=>x/sum); }
+                    refreshMixUI();
+                }
+                function planeAt(e) { const r=plane.getBoundingClientRect(); weights=pointToWeights((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height); updateColor(); }
+                plane.addEventListener('pointerdown',e=>{ if(e.button!==0)return; plane.setPointerCapture(e.pointerId); planeAt(e); e.preventDefault(); });
+                plane.addEventListener('pointermove',e=>{ if(plane.hasPointerCapture(e.pointerId)) planeAt(e); });
+                plane.addEventListener('keydown',e=>{ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+                    let x=weights[0]*mid+weights[1]*left+weights[2]*right, y=weights[0]*topY+(weights[1]+weights[2])*bottomY, n=e.shiftKey?10:2;
+                    if(e.key==='ArrowLeft')x-=n; if(e.key==='ArrowRight')x+=n; if(e.key==='ArrowUp')y-=n; if(e.key==='ArrowDown')y+=n;
+                    weights=pointToWeights(x,y); updateColor(); e.preventDefault(); });
+                function stripAt(e) { const r=strip.getBoundingClientRect(); value=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); updateColor(); }
+                strip.addEventListener('pointerdown',e=>{ if(e.button!==0)return; strip.setPointerCapture(e.pointerId); stripAt(e); e.preventDefault(); });
+                strip.addEventListener('pointermove',e=>{ if(strip.hasPointerCapture(e.pointerId)) stripAt(e); });
+                strip.addEventListener('keydown',e=>{ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return; value=e.key==='Home'?0:e.key==='End'?1:Math.max(0,Math.min(1,value+(e.key==='ArrowRight'?0.01:-0.01))); updateColor(); e.preventDefault(); });
+                details.addEventListener('toggle',()=>{ if(details.open) { renderPlane(); refreshMixUI(); }});
+                const pairs=[]; let preservedHS=null, adjustingBrightness=false;
+                ['R','G','B','明度'].forEach((name,index)=>{
+                    const row=document.createElement('div'); row.className='color-param-row';
+                    const label=document.createElement('label'); label.textContent=name;
+                    const range=document.createElement('input'); range.type='range'; range.min='0'; range.max=index===3?'100':'255'; range.step='1'; range.setAttribute('aria-label',`${title} ${name} スライダー`);
+                    const number=document.createElement('input'); number.type='number'; number.min=range.min; number.max=range.max; number.step='1'; number.setAttribute('aria-label',`${title} ${name} 数値`);
+                    row.append(label,range,number); fineFields.append(row); pairs.push({range,number});
+                    function setFromInput(source) {
+                        if (source.value === '' || !Number.isFinite(Number(source.value))) return;
+                        const value=Math.max(0,Math.min(Number(range.max), Math.round(Number(source.value))));
+                        const rgb=parseColor(color.value);
+                        if(index<3) rgb[index]=value;
+                        else { const [h,s]=preservedHS || rgbToHsl(rgb); rgb.splice(0,3,...hslToRgb(h,s,value/100)); }
+                        color.value=rgbToHex(rgb);
+                        adjustingBrightness = index === 3;
+                        color.dispatchEvent(new Event('input',{bubbles:true}));
+                        adjustingBrightness = false;
+                        if(source===number) number.value=source.value;
+                    }
+                    range.addEventListener('input',()=>setFromInput(range));
+                    number.addEventListener('input',()=>setFromInput(number));
+                    number.addEventListener('change',()=>{sync(); number.value=range.value;});
+                });
+                const note=document.createElement('p'); note.className='color-note'; note.textContent='明度はHSL方式（0〜100%）。RGBは0〜255。'; fineFields.append(note);
+                function sync() {
+                    const rgb=parseColor(color.value), hsl=rgbToHsl(rgb), values=[...rgb,Math.round(hsl[2]*100)];
+                    if (!adjustingBrightness) preservedHS=hsl.slice(0,2);
+                    pairs.forEach((pair,i)=>{pair.range.value=values[i]; if(document.activeElement!==pair.number) pair.number.value=values[i];}); readMix();
+                }
+                color.addEventListener('input',sync); color.addEventListener('change',sync); sync();
+            });
+        }
+
+        function escapeHTML(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function moveLayer(kind, idx, direction) {
+            const layers = kind === 'image' ? uploadedImages : freeTexts, to = idx + direction;
+            if (to < 0 || to >= layers.length) return;
+            [layers[idx], layers[to]] = [layers[to], layers[idx]];
+            if (kind === 'image') renderImages(); else renderFreeTexts(); draw();
+        }
         // 2. 画像管理
         let dragImgIdx = null;
         function renderImages() {
@@ -378,21 +837,21 @@
                 const box = document.createElement('div');
                 box.className = 'img-box';
                 box.innerHTML = `
-                    <div class="handle" draggable="true">☰ 画像レイヤー ${idx + 1} (順序変更)</div>
+                    <div class="handle" draggable="true">☰ 画像レイヤー ${idx + 1}（ドラッグで順序変更）</div><div class="reorder"><button type="button" onclick="selectLayer('image',${idx})">選択</button><button type="button" onclick="moveLayer('image',${idx},1)">前面へ</button><button type="button" onclick="moveLayer('image',${idx},-1)">背面へ</button></div>
                     <div class="row" style="margin-bottom:10px;">
                         <button class="btn-danger" onclick="removeImg(${idx})">削除</button>
                         <button class="btn-blue" onclick="resetImg(${idx})">中央リセット</button>
                     </div>
                     <div class="group">
-                        <label>スケール (%): ${data.scale}</label>
+                        <label>スケール（%）</label>
                         <div class="sync-row">
-                            <input type="range" min="10" max="400" value="${data.scale}" oninput="updateImg(${idx}, 'scale', this.value)">
-                            <input type="number" class="num-in" value="${data.scale}" oninput="updateImg(${idx}, 'scale', this.value)">
+                            <input type="range" min="10" max="400" value="${data.scale}" oninput="updateImg(${idx}, 'scale', this.value, event)">
+                            <input type="number" class="num-in" value="${data.scale}" oninput="updateImg(${idx}, 'scale', this.value, event)">
                         </div>
                     </div>
-                    <div class="group" style="margin-top:10px;"><label>位置 X / Y</label>
-                        <div class="sync-row"><input type="range" min="0" max="1920" value="${data.x}" oninput="updateImg(${idx}, 'x', this.value)"><input type="number" class="num-in" value="${data.x}" oninput="updateImg(${idx}, 'x', this.value)"></div>
-                        <div class="sync-row" style="margin-top:5px;"><input type="range" min="0" max="1080" value="${data.y}" oninput="updateImg(${idx}, 'y', this.value)"><input type="number" class="num-in" value="${data.y}" oninput="updateImg(${idx}, 'y', this.value)"></div>
+                    <div class="group" style="margin-top:10px;"><label>位置 X / Y（px）</label>
+                        <div class="sync-row"><input type="range" min="0" max="${canvas.width}" value="${data.x}" oninput="updateImg(${idx}, 'x', this.value, event)"><input type="number" class="num-in" value="${data.x}" oninput="updateImg(${idx}, 'x', this.value, event)"></div>
+                        <div class="sync-row" style="margin-top:5px;"><input type="range" min="0" max="${canvas.height}" value="${data.y}" oninput="updateImg(${idx}, 'y', this.value, event)"><input type="number" class="num-in" value="${data.y}" oninput="updateImg(${idx}, 'y', this.value, event)"></div>
                     </div>
                 `;
                 box.querySelectorAll('input, button').forEach(el => { el.onmousedown = (e) => e.stopPropagation(); el.ontouchstart = (e) => e.stopPropagation(); });
@@ -414,23 +873,32 @@
                 const reader = new FileReader();
                 reader.onload = (ev) => {
                     const img = new Image();
-                    img.onload = () => { uploadedImages.push({ img, x: 960, y: 540, scale: 70, src: ev.target.result }); renderImages(); draw(); };
+                    img.onload = () => { uploadedImages.push({ img, x: Math.round(canvas.width/2), y: Math.round(canvas.height/2), scale: 70, src: ev.target.result }); renderImages(); draw(); };
                     img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
             });
+            e.target.value = '';
         });
 
-        function updateImg(idx, p, v) { uploadedImages[idx][p] = parseInt(v) || 0; draw(); }
-        function resetImg(idx) { uploadedImages[idx].x = 960; uploadedImages[idx].y = 540; uploadedImages[idx].scale = 70; renderImages(); draw(); }
-        function removeImg(idx) { uploadedImages.splice(idx, 1); renderImages(); draw(); }
+        function syncDynamicInput(kind, idx, p, v, event) {
+            if (v === '' || !Number.isFinite(Number(v))) return false;
+            const box = event.target.closest(kind === 'img' ? '.img-box' : '.text-layer-box');
+            if (box) box.querySelectorAll('input').forEach(input => {
+                if (input !== event.target && input.getAttribute('oninput')?.includes(`'${p}'`)) input.value = v;
+            });
+            return true;
+        }
+        function updateImg(idx, p, v, event) { if(!syncDynamicInput('img', idx, p, v, event)) return; uploadedImages[idx][p] = Number(v); draw(); }
+        function resetImg(idx) { uploadedImages[idx].x = Math.round(canvas.width/2); uploadedImages[idx].y = Math.round(canvas.height/2); uploadedImages[idx].scale = 70; renderImages(); draw(); }
+        function removeImg(idx) { if (selection?.item === uploadedImages[idx]) selection = null; uploadedImages.splice(idx, 1); renderImages(); draw(); }
 
         // 3. フリー文字管理
         let dragTxtIdx = null;
         function addFreeText() {
             freeTexts.push({
                 text: '新規テキスト',
-                x: 960, y: 540, size: 100, 
+                x: Math.round(canvas.width/2), y: Math.round(canvas.height/2), size: 100, 
                 font: document.getElementById('fontFamily').value,
                 color: '#FFFFFF', sColor: '#464678', sWidth: 5, align: 'center', id: Date.now()
             });
@@ -441,30 +909,30 @@
         function renderFreeTexts() {
             const container = document.getElementById('free-text-container');
             container.innerHTML = '';
-            const fontsHTML = Array.from(document.getElementById('fontFamily').options).map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+            const fontsHTML = Array.from(document.getElementById('fontFamily').options).map(o => `<option value="${escapeHTML(o.value)}">${escapeHTML(o.text)}</option>`).join('');
 
             [...freeTexts].reverse().forEach((data, i) => {
                 const idx = freeTexts.length - 1 - i;
                 const box = document.createElement('div');
                 box.className = 'text-layer-box';
                 box.innerHTML = `
-                    <div class="handle" draggable="true">☰ 文字レイヤー ${idx + 1} (順序変更)</div>
-                    <textarea style="width:100%; height:40px; box-sizing:border-box;" oninput="updateFreeText(${idx}, 'text', this.value)">${data.text}</textarea>
+                    <div class="handle" draggable="true">☰ 文字レイヤー ${idx + 1}（ドラッグで順序変更）</div><div class="reorder"><button type="button" onclick="selectLayer('text',${idx})">選択</button><button type="button" onclick="moveLayer('text',${idx},1)">前面へ</button><button type="button" onclick="moveLayer('text',${idx},-1)">背面へ</button></div>
+                    <textarea style="width:100%; height:40px; box-sizing:border-box;" oninput="updateFreeText(${idx}, 'text', this.value, event)">${escapeHTML(data.text)}</textarea>
                     
-                    <div class="collapsible-trigger" onclick="toggleCollapsible(this)">詳細設定を開く ▼</div>
+                    <button type="button" class="collapsible-trigger" aria-expanded="false" onclick="toggleCollapsible(this)">詳細設定を開く ▼</button>
                     <div class="collapsible-content">
                         <div class="line-adv-grid">
-                            <div><label>フォント</label><select onchange="updateFreeText(${idx}, 'font', this.value)">${fontsHTML}</select></div>
-                            <div><label>配置</label><select onchange="updateFreeText(${idx}, 'align', this.value)"><option value="center" ${data.align==='center'?'selected':''}>中央</option><option value="left" ${data.align==='left'?'selected':''}>左寄</option><option value="right" ${data.align==='right'?'selected':''}>右寄</option></select></div>
-                            <div><label>文字色</label><input type="color" value="${data.color}" oninput="updateFreeText(${idx}, 'color', this.value)"></div>
-                            <div><label>縁色</label><input type="color" value="${data.sColor}" oninput="updateFreeText(${idx}, 'sColor', this.value)"></div>
+                            <div><label>フォント</label><select onchange="updateFreeText(${idx}, 'font', this.value, event)">${fontsHTML}</select></div>
+                            <div><label>配置</label><select onchange="updateFreeText(${idx}, 'align', this.value, event)"><option value="center" ${data.align==='center'?'selected':''}>中央</option><option value="left" ${data.align==='left'?'selected':''}>左寄</option><option value="right" ${data.align==='right'?'selected':''}>右寄</option></select></div>
+                            <div><label>文字色</label><input type="color" value="${data.color}" oninput="updateFreeText(${idx}, 'color', this.value, event)"></div>
+                            <div><label>縁色</label><input type="color" value="${data.sColor}" oninput="updateFreeText(${idx}, 'sColor', this.value, event)"></div>
                             <div class="full-row"><label>サイズ / 縁太さ</label>
-                                <div class="sync-row"><input type="range" min="10" max="500" value="${data.size}" oninput="updateFreeText(${idx}, 'size', this.value)"><input type="number" class="num-in" value="${data.size}" oninput="updateFreeText(${idx}, 'size', this.value)"></div>
-                                <div class="sync-row" style="margin-top:5px;"><input type="range" min="0" max="50" value="${data.sWidth}" oninput="updateFreeText(${idx}, 'sWidth', this.value)"><input type="number" class="num-in" value="${data.sWidth}" oninput="updateFreeText(${idx}, 'sWidth', this.value)"></div>
+                                <div class="sync-row"><input type="range" min="10" max="500" value="${data.size}" oninput="updateFreeText(${idx}, 'size', this.value, event)"><input type="number" class="num-in" value="${data.size}" oninput="updateFreeText(${idx}, 'size', this.value, event)"></div>
+                                <div class="sync-row" style="margin-top:5px;"><input type="range" min="0" max="50" value="${data.sWidth}" oninput="updateFreeText(${idx}, 'sWidth', this.value, event)"><input type="number" class="num-in" value="${data.sWidth}" oninput="updateFreeText(${idx}, 'sWidth', this.value, event)"></div>
                             </div>
                             <div class="full-row"><label>位置 X / Y</label>
-                                <div class="sync-row"><input type="range" min="0" max="1920" value="${data.x}" oninput="updateFreeText(${idx}, 'x', this.value)"><input type="number" class="num-in" value="${data.x}" oninput="updateFreeText(${idx}, 'x', this.value)"></div>
-                                <div class="sync-row" style="margin-top:5px;"><input type="range" min="0" max="1080" value="${data.y}" oninput="updateFreeText(${idx}, 'y', this.value)"><input type="number" class="num-in" value="${data.y}" oninput="updateFreeText(${idx}, 'y', this.value)"></div>
+                                <div class="sync-row"><input type="range" min="0" max="${canvas.width}" value="${data.x}" oninput="updateFreeText(${idx}, 'x', this.value, event)"><input type="number" class="num-in" value="${data.x}" oninput="updateFreeText(${idx}, 'x', this.value, event)"></div>
+                                <div class="sync-row" style="margin-top:5px;"><input type="range" min="0" max="${canvas.height}" value="${data.y}" oninput="updateFreeText(${idx}, 'y', this.value, event)"><input type="number" class="num-in" value="${data.y}" oninput="updateFreeText(${idx}, 'y', this.value, event)"></div>
                             </div>
                         </div>
                         <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="removeFreeText(${idx})">このテキストを削除</button>
@@ -480,15 +948,20 @@
                     freeTexts.splice(idx, 0, item);
                     renderFreeTexts(); draw();
                 }};
+                box.querySelector('select').value = data.font;
+                enhanceColorControls(box);
                 container.appendChild(box);
             });
         }
 
-        function updateFreeText(idx, p, v) { 
-            freeTexts[idx][p] = (p==='text' || p==='font' || p==='color' || p==='sColor' || p==='align') ? v : parseInt(v) || 0; 
+        function updateFreeText(idx, p, v, event) { 
+            if (p === 'text') delete freeTexts[idx]._legacySingleLine;
+            const textual = p==='text' || p==='font' || p==='color' || p==='sColor' || p==='align';
+            if (!textual && !syncDynamicInput('text', idx, p, v, event)) return;
+            freeTexts[idx][p] = textual ? v : Number(v); 
             draw(); 
         }
-        function removeFreeText(idx) { freeTexts.splice(idx, 1); renderFreeTexts(); draw(); }
+        function removeFreeText(idx) { if (selection?.item === freeTexts[idx]) selection = null; freeTexts.splice(idx, 1); renderFreeTexts(); draw(); }
 
         // 4. フォント・テンプレート・上書き機能
         async function loadSystemFonts() {
@@ -515,14 +988,17 @@
             const name = document.getElementById('tplName').value.trim();
             if(!name) return alert("テンプレート名を入力してください。");
             const config = { 
-                controls: {}, 
+                controls: {},
+                dimensions: { width: canvas.width, height: canvas.height },
                 images: uploadedImages.map(it => ({ x: it.x, y: it.y, scale: it.scale, src: it.src })),
                 freeTexts: freeTexts
             };
             controlIds.forEach(id => { const el = document.getElementById(id); config.controls[id] = el.type === 'checkbox' ? el.checked : el.value; });
             const tpls = JSON.parse(localStorage.getItem('imggen_ultimate_v9') || '{}');
+            if (Object.hasOwn(tpls, name) && !confirm(`「${name}」を上書きしますか？`)) return;
             tpls[name] = config;
-            localStorage.setItem('imggen_ultimate_v9', JSON.stringify(tpls));
+            try { localStorage.setItem('imggen_ultimate_v9', JSON.stringify(tpls)); }
+            catch (err) { alert('保存できませんでした。ブラウザの保存容量をご確認ください。'); return; }
             refreshTplList();
         }
 
@@ -530,33 +1006,132 @@
             const list = document.getElementById('tplList');
             const tpls = JSON.parse(localStorage.getItem('imggen_ultimate_v9') || '{}');
             list.innerHTML = '';
-            Object.keys(tpls).forEach(n => {
-                const item = document.createElement('div');
-                item.className = 'template-item';
-                item.innerHTML = `<span>${n}</span><div><button class="btn-blue" onclick="applyTpl('${n}')">読込</button><button class="btn-danger" style="margin-left:5px;" onclick="dropTpl('${n}')">消去</button></div>`;
-                list.appendChild(item);
+            const names = Object.keys(tpls);
+            if (!names.length) { list.textContent = '保存済みのテンプレートはありません。'; return; }
+            names.forEach(n => {
+                const item = document.createElement('div'); item.className = 'template-item';
+                const title = document.createElement('span'); title.textContent = n;
+                const actions = document.createElement('div');
+                const load = document.createElement('button'); load.className = 'btn-blue'; load.textContent = '読込'; load.setAttribute('aria-label', `${n}を読み込む`); load.onclick = () => applyTpl(n);
+                const del = document.createElement('button'); del.className = 'btn-danger'; del.textContent = '消去'; del.setAttribute('aria-label', `${n}を消去`); del.onclick = () => dropTpl(n);
+                actions.append(load, del); item.append(title, actions); list.appendChild(item);
             });
         }
 
+        let loadGeneration = 0;
         function applyTpl(n) {
             const tpls = JSON.parse(localStorage.getItem('imggen_ultimate_v9') || '{}');
-            const conf = tpls[n];
+            const conf = tpls[n]; if (!conf || !conf.controls) return;
+            if (conf.controls.lineLayout === 'grid') alert('このテンプレートは以前の2列表示で保存されています。この版では縦並びで読み込みます。保存済みデータは上書きするまで変更されません。');
+            clearPaletteUndo();
+            const generation = ++loadGeneration;
+            selection = null; updateSelectionOverlay();
+            const dimensions = conf.dimensions || { width: 1920, height: 1080 };
+            if (!setCanvasSize(dimensions.width, dimensions.height)) return;
             Object.keys(conf.controls).forEach(id => {
                 const el = document.getElementById(id);
-                if(el) { el[el.type === 'checkbox' ? 'checked' : 'value'] = conf.controls[id]; el.dispatchEvent(new Event('input')); }
+                if(el) {
+                    if (el.tagName === 'SELECT' && conf.controls[id] && !Array.from(el.options).some(o => o.value === conf.controls[id])) el.add(new Option(conf.controls[id], conf.controls[id]));
+                    el[el.type === 'checkbox' ? 'checked' : 'value'] = conf.controls[id]; el.dispatchEvent(new Event('input'));
+                }
             });
             uploadedImages = [];
-            freeTexts = conf.freeTexts || [];
-            if(!conf.images) { renderFreeTexts(); draw(); return; }
-            let loaded = 0;
-            conf.images.forEach(d => {
-                const img = new Image();
-                img.onload = () => { uploadedImages.push({ img, x: d.x, y: d.y, scale: d.scale, src: d.src }); loaded++; if(loaded === conf.images.length) { renderImages(); renderFreeTexts(); draw(); } };
-                img.src = d.src;
+            // 旧版では改行を一行としてCanvasに描画していた。旧データだけ再現し、文章を編集した時点で現行の複数行表示へ切り替える。
+            freeTexts = (conf.freeTexts || []).map(t => ({...t, ...(!conf.dimensions ? {_legacySingleLine:true} : {})}));
+            renderImages(); renderFreeTexts(); draw();
+            const images = conf.images || [];
+            Promise.all(images.map(d => new Promise(resolve => {
+                const img = new Image(); img.onload = () => resolve({ img, x:d.x, y:d.y, scale:d.scale, src:d.src });
+                img.onerror = () => resolve(null); img.src = d.src;
+            }))).then(items => {
+                if (generation !== loadGeneration) return;
+                uploadedImages = items.filter(Boolean); renderImages(); draw();
+                if (items.some(item => !item)) alert('一部の画像を読み込めませんでした。');
             });
         }
 
         function dropTpl(n) { if(confirm("消去しますか？")) { const t = JSON.parse(localStorage.getItem('imggen_ultimate_v9') || '{}'); delete t[n]; localStorage.setItem('imggen_ultimate_v9', JSON.stringify(t)); refreshTplList(); } }
+
+        // プレビュー操作。選択枠は別要素で表示し、PNGには描画しない。
+        let selection = null, pointerDrag = null;
+        const selectionBox = document.getElementById('selectionBox');
+        function layerBounds(sel) {
+            const item = sel.item;
+            if (sel.kind === 'image') {
+                const f = Math.min(canvas.width / item.img.width, canvas.height / item.img.height) * item.scale / 100;
+                const w = item.img.width*f, h = item.img.height*f;
+                return {x:item.x-w/2, y:item.y-h/2, w, h};
+            }
+            ctx.save(); ctx.font = `bold ${item.size}px ${item.font}`;
+            const lines = item._legacySingleLine ? [String(item.text)] : String(item.text).split('\n');
+            const w = Math.max(item.size * .5, ...lines.map(line => ctx.measureText(line).width)); ctx.restore();
+            const x = item.align === 'left' ? item.x : item.align === 'right' ? item.x-w : item.x-w/2;
+            return {x:x-4, y:item.y-item.size*.6-4, w:w+8, h:item.size*1.2*lines.length+8};
+        }
+        function updateSelectionOverlay() {
+            if (!selection || !(selection.kind === 'image' ? uploadedImages : freeTexts).includes(selection.item)) { selectionBox.style.display='none'; return; }
+            const b=layerBounds(selection), r=canvas.getBoundingClientRect(), sx=r.width/canvas.width, sy=r.height/canvas.height;
+            selectionBox.style.display='block';
+            Object.assign(selectionBox.style,{left:`${r.left+b.x*sx}px`,top:`${r.top+b.y*sy}px`,width:`${Math.max(2,b.w*sx)}px`,height:`${Math.max(2,b.h*sy)}px`});
+        }
+        function selectLayer(kind, idx) {
+            const item=(kind==='image'?uploadedImages:freeTexts)[idx]; if (!item) return;
+            selection={kind,item}; updateSelectionOverlay(); canvas.focus({preventScroll:true});
+            document.getElementById('previewNote').textContent = `${kind==='image'?'画像':'自由文字'}選択中：ドラッグで移動・右下で拡大縮小・矢印キーで微調整`;
+        }
+        function pointerPosition(event) { const r=canvas.getBoundingClientRect(); return { x:(event.clientX-r.left)*canvas.width/r.width, y:(event.clientY-r.top)*canvas.height/r.height }; }
+        function inBounds(point,b) { return point.x>=b.x && point.x<=b.x+b.w && point.y>=b.y && point.y<=b.y+b.h; }
+        function syncLayerFields() {
+            if (!selection) return;
+            const list = selection.kind==='image' ? uploadedImages : freeTexts;
+            const idx = list.indexOf(selection.item); if(idx<0) return;
+            const boxes = document.querySelectorAll(selection.kind==='image'?'.img-box':'.text-layer-box');
+            const box=boxes[list.length-1-idx]; if (!box) return;
+            for (const field of box.querySelectorAll('input[type=number],input[type=range]')) {
+                const code=field.getAttribute('oninput')||'';
+                for (const key of ['x','y',selection.kind==='image'?'scale':'size']) if(code.includes(`'${key}'`)) field.value=selection.item[key];
+            }
+        }
+        canvas.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            const p=pointerPosition(e), r=canvas.getBoundingClientRect();
+            let resize=false;
+            if(selection) { const b=layerBounds(selection), dx=(p.x-(b.x+b.w))*r.width/canvas.width, dy=(p.y-(b.y+b.h))*r.height/canvas.height; resize=Math.abs(dx)<=14 && Math.abs(dy)<=14; }
+            if (!resize) {
+                selection=null;
+                for (const [kind,items] of [['text',freeTexts],['image',uploadedImages]]) {
+                    for (let i=items.length-1;i>=0;i--) { const candidate={kind,item:items[i]}; if(inBounds(p,layerBounds(candidate))) { selection=candidate; break; } }
+                    if(selection) break;
+                }
+            }
+            if (!selection) { updateSelectionOverlay(); document.getElementById('previewNote').textContent='画像・自由文字はクリックしてドラッグ。右下で拡大縮小。'; return; }
+            const b=layerBounds(selection), item=selection.item;
+            pointerDrag={start:p, x:item.x,y:item.y, original:selection.kind==='image'?item.scale:item.size, resize, w:b.w,h:b.h};
+            document.getElementById('previewNote').textContent=`${selection.kind==='image'?'画像':'自由文字'}選択中：ドラッグで移動・右下で拡大縮小・矢印キーで微調整`;
+            canvas.setPointerCapture(e.pointerId); canvas.focus({preventScroll:true}); updateSelectionOverlay(); e.preventDefault();
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (!pointerDrag || !selection) return;
+            const p=pointerPosition(e), d=pointerDrag, item=selection.item;
+            if(d.resize) {
+                const factor=Math.max(.05, 1 + ((p.x-d.start.x)*d.w + (p.y-d.start.y)*d.h)/(d.w*d.w+d.h*d.h));
+                if(selection.kind==='image') item.scale=Math.round(Math.max(10,Math.min(400,d.original*factor)));
+                else item.size=Math.round(Math.max(10,Math.min(500,d.original*factor)));
+            } else { item.x=Math.round(d.x+p.x-d.start.x); item.y=Math.round(d.y+p.y-d.start.y); }
+            syncLayerFields(); draw(); e.preventDefault();
+        });
+        function endDrag() { pointerDrag=null; }
+        canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
+        canvas.addEventListener('keydown',e=>{
+            if(!selection || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+            const step=e.shiftKey?10:1;
+            if(e.key==='ArrowLeft')selection.item.x-=step; if(e.key==='ArrowRight')selection.item.x+=step;
+            if(e.key==='ArrowUp')selection.item.y-=step; if(e.key==='ArrowDown')selection.item.y+=step;
+            syncLayerFields(); draw(); e.preventDefault();
+        });
+        window.addEventListener('resize',updateSelectionOverlay);
+        window.addEventListener('scroll',updateSelectionOverlay,true);
+        if (window.ResizeObserver) new ResizeObserver(updateSelectionOverlay).observe(canvas);
 
         // 5. 描画
         function draw() {
@@ -576,9 +1151,13 @@
                 ctx.textAlign = t.align;
                 ctx.font = `bold ${t.size}px ${t.font}`;
                 ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 15;
-                if (t.sWidth > 0) { ctx.strokeStyle = t.sColor; ctx.lineWidth = t.sWidth; ctx.strokeText(t.text, t.x, t.y); }
-                ctx.shadowColor = "transparent"; ctx.fillStyle = t.color;
-                ctx.fillText(t.text, t.x, t.y);
+                const textLines = t._legacySingleLine ? [String(t.text)] : String(t.text).split('\n');
+                textLines.forEach((line, i) => {
+                    const y = t.y + i * t.size * 1.2;
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    if (t.sWidth > 0) { ctx.strokeStyle = t.sColor; ctx.lineWidth = t.sWidth; ctx.strokeText(line, t.x, y); }
+                    ctx.shadowColor = 'transparent'; ctx.fillStyle = t.color; ctx.fillText(line, t.x, y);
+                });
             });
 
             const lineCount = parseInt(document.getElementById('lineCount').value);
@@ -623,6 +1202,7 @@
 
             const bW = parseInt(document.getElementById('borderWidth').value);
             if (bW > 0) { ctx.strokeStyle = document.getElementById('borderColor').value; ctx.lineWidth = bW; ctx.strokeRect(bW/2, bW/2, canvas.width - bW, canvas.height - bW); }
+            updateSelectionOverlay();
         }
 
         document.getElementById('saveBtn').addEventListener('click', () => {
