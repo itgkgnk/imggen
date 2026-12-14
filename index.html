@@ -237,6 +237,54 @@
         }
         @media (max-width:420px) { .row { grid-template-columns:1fr; } .line-adv-grid { gap:8px; } .section { padding:14px; } }
         @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+
+        /* 黒ベースの作業画面。プレビュー内の描画色や保存値には影響しない。 */
+        :root { color-scheme:dark; --bg-dark:#111318; --panel-bg:#171a20; --section-bg:#20242c; --accent:#76aaff; --border:#3b4350; --text-blue:#e6eef8; --danger:#ba3d44; --save:#237d5d; }
+        html, body { background:#111318; color:#edf1f7; }
+        .preview-area { background:#101218; }
+        .preview-heading { color:#e5ebf5; }
+        .preview-heading span, .preview-note { color:#b8c3d1; }
+        #mainCanvas { background:#171a20; box-shadow:0 8px 28px rgba(0,0,0,.45); }
+        .editor-panel { background:#15181e; border-color:#343b47; }
+        header h2 { color:#f5f7fa; }
+        header p { color:#bcc6d2; }
+        .section { background:#20242c; border-color:#39414e; box-shadow:0 1px 2px rgba(0,0,0,.28); }
+        .section-title { color:#e8eff9; }
+        label { color:#d1d9e3; }
+        input[type="text"], input[type="number"], select, textarea, button { color:#eef2f7; background:#2a3039; border-color:#5a6677; }
+        input::placeholder, textarea::placeholder { color:#b4bfce; opacity:1; }
+        input[type="color"] { background:#2a3039; border-color:#687586; }
+        input[type="range"], input[type="checkbox"], .color-mode-options input { accent-color:#80afff; }
+        :focus-visible { outline-color:#a5c9ff; }
+        button:hover { filter:brightness(1.12); }
+        .line-box, .img-box, .text-layer-box { background:#191d24; border-color:#414a58; }
+        .line-box > input { background:#2a3039; }
+        .collapsible-trigger { background:#2c3542; border-color:#596a80; color:#d9e9ff; }
+        .collapsible-trigger:hover { background:#38495f; color:#fff; }
+        .handle { background:#29323f; color:#d0e2fc; border-color:#849dbe; }
+        .template-list { background:#191d24; border-color:#414a58; }
+        .template-item { border-color:#414a58; }
+        .btn-blue { background:#285db8; color:#fff; }
+        .btn-green, button.save-btn { background:#196a4e; color:#fff; }
+        .btn-danger { background:#a8333a; color:#fff; }
+        .helper, .status, .palette-status, .preview-note, .color-note { color:#bac6d4; }
+        .status.error { color:#ffb2ad; }
+        .dimension-actions button { background:#2b3645; color:#deebff; border-color:#63738a; }
+        .reorder button, .palette-undo { background:#2b3542; color:#dfebfb; border-color:#62738a; }
+        .advanced-mode-control { background:#29323f; padding:12px; border-radius:8px; display:flex; flex-direction:row; align-items:center; gap:10px; border:1px solid #56677e; }
+        .advanced-mode-control label { color:#dbeaff; cursor:pointer; font-size:14px; }
+        .color-mode-settings, .palette-sets, .color-details { background:#1a2029; border-color:#435062; }
+        .palette-sets h3, .hue-reference { color:#e6edf8; }
+        .color-mode-options label { background:#29323f; border-color:#60718a; color:#e3ebf7; }
+        .color-details summary { color:#dceaff; }
+        .fine-details { border-color:#435062; }
+        .hue-wheel-center { background:#29313c; border-color:#6a798c; color:#e2ebf8; }
+        .hue-reference-swatch, .value-strip { border-color:#8998a9; }
+        .mix-guide, .mix-vertex, .value-caption { color:#d3deeb; }
+        .color-swatch { border-color:#748296; }
+        .color-swatch span { color:#fff; background:rgba(23,29,38,.96); border:1px solid rgba(255,255,255,.3); }
+        .palette-undo:disabled { opacity:.7; }
+        ::selection { background:#466caa; color:#fff; }
     </style>
 </head>
 <body>
@@ -374,9 +422,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="group" style="background:#edf3fb; padding:12px; border-radius:8px; display:flex; flex-direction:row; align-items:center; gap:10px; border:1px solid #cddbf1;">
+                    <div class="group advanced-mode-control">
                         <input type="checkbox" id="advancedToggle">
-                        <label for="advancedToggle" style="color:#244a86; cursor:pointer; font-size:14px;">詳細拡張モード (行別にフォント等を指定)</label>
+                        <label for="advancedToggle">詳細拡張モード (行別にフォント等を指定)</label>
                     </div>
                 </div>
 
